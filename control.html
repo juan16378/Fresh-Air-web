@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control del Ventilador</title>
+
+  <style>
+    /* ===== ESTILO GLOBAL FUTURISTA ===== */
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+      color: #e0f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .panel {
+      max-width: 1000px;
+      width: 100%;
+      padding: 35px;
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      background: linear-gradient(90deg, #00ffe0, #ffeb3b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 15px rgba(0,255,255,0.5);
+    }
+
+    .hora-actual {
+      font-size: 1.4rem;
+      margin-bottom: 25px;
+      color: #00ffe0;
+      text-shadow: 0 0 10px #00ffe0;
+    }
+
+    /* ===== VENTILADOR FUTURISTA ===== */
+    .ventilador {
+      width: 260px;
+      height: 260px;
+      border: 10px solid #00ffe0;
+      border-radius: 50%;
+      margin: 25px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background: rgba(0,0,0,0.3);
+      box-shadow: inset 0 0 50px rgba(0,255,255,0.4),
+                  0 0 30px rgba(0,255,255,0.6);
+      transition: box-shadow 0.5s, border-color 0.5s;
+    }
+
+    .ventilador.girando {
+      border-color: #39ff14;
+      box-shadow: inset 0 0 60px #39ff14,
+                  0 0 40px #39ff14;
+    }
+
+    .aspas {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .aspa {
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle at 30% 30%, #fff, #888);
+      border-radius: 100% 0 100% 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: bottom left;
+      box-shadow: 0 0 15px rgba(255,255,255,0.7);
+      opacity: 0.9;
+    }
+
+    .aspa:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
+    .aspa:nth-child(2) { transform: translate(-50%, -50%) rotate(120deg); }
+    .aspa:nth-child(3) { transform: translate(-50%, -50%) rotate(240deg); }
+
+    .girando {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .estado {
+      font-size: 1.2rem;
+      margin: 15px 0;
+      padding: 10px 25px;
+      border-radius: 20px;
+      background: rgba(0,255,255,0.1);
+      text-shadow: 0 0 10px #00ffe0;
+      color: #ffeb3b;
+      font-weight: bold;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* ===== BOTONES MODERNOS ===== */
+    .botones {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .botones button {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+      color: white;
+    }
+
+    #encender {
+      background: linear-gradient(135deg, #28a745, #39ff14);
+    }
+    #apagar {
+      background: linear-gradient(135deg, #dc3545, #ff4e50);
+    }
+
+    .botones button:hover {
+      transform: translateY(-3px) scale(1.08);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+    }
+
+    /* ===== HORARIO ===== */
+    .horario {
+      margin-top: 20px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .horario h3 {
+      margin-bottom: 15px;
+      color: #ffeb3b;
+      font-size: 1.3rem;
+      text-shadow: 0 0 10px #ffeb3b;
+    }
+
+    .horarios {
+      display: flex;
+      justify-content: space-around;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .horarios label {
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #e0f7fa;
+    }
+
+    input[type="time"] {
+      margin-top: 5px;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      box-shadow: 0 0 8px rgba(0,255,255,0.5);
+    }
+
+    #guardar {
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      color: white;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+    }
+
+    #guardar:hover {
+      background: linear-gradient(135deg, #0056b3, #00a1ff);
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    /* ===== HISTORIAL ===== */
+    .historial {
+      margin-top: 25px;
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: inset 0 0 15px rgba(0,255,255,0.3);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .historial h4 {
+      margin-bottom: 10px;
+      color: #00ffe0;
+      text-shadow: 0 0 8px #00ffe0;
+    }
+
+    .historial ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .historial li {
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      background: rgba(0,255,255,0.08);
+      font-size: 0.9rem;
+      color: #fff;
+      box-shadow: 0 0 5px rgba(0,255,255,0.3);
+    }
+
+    /* ===== BOTÓN VOLVER ===== */
+    .volver {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+    }
+
+    .volver a {
+      background: linear-gradient(135deg, #ff9800, #ffc107);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      transition: 0.3s;
+    }
+
+    .volver a:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <h1>Control del Ventilador</h1>
+    <div class="hora-actual" id="horaActual">Hora: --:--:-- --</div>
+    <div class="ventilador" id="ventiladorContainer">
+      <div class="aspas" id="ventilador">
+        <div class="aspa"></div>
+        <div class="aspa"></div>
+        <div class="aspa"></div>
+      </div>
+    </div>
+    <div class="estado" id="estado">Estado: Apagado</div>
+
+    <div class="botones">
+      <button id="encender">Encender</button>
+      <button id="apagar">Apagar</button>
+    </div>
+
+    <!-- ===== HORARIO ===== -->
+    <div class="horario">
+      <h3>Programar Horario</h3>
+      <!-- ✅ Ahora está dentro de un form -->
+      <form id="formHorario">
+        <div class="horarios">
+          <label>Hora de encendido:
+            <input type="time" id="horaEncendido" name="horaEncendido" required>
+          </label>
+          <label>Hora de apagado:
+            <input type="time" id="horaApagado" name="horaApagado" required>
+          </label>
+        </div>
+        <button type="submit" id="guardar">Guardar horario</button>
+      </form>
+    </div>
+
+    
+  <div class="volver">
+    <a href="PrincipalVentilador.html">⬅ Volver</a>
+  </div>
+
+<script>
+  const ventilador = document.getElementById("ventilador");
+  const ventiladorContainer = document.getElementById("ventiladorContainer");
+  const estado = document.getElementById("estado");
+  const btnEncender = document.getElementById("encender");
+  const btnApagar = document.getElementById("apagar");
+  const horaActualEl = document.getElementById("horaActual");
+  const formHorario = document.getElementById("formHorario");
+  const estadoHorario = document.getElementById("estadoHorario");
+
+  let horaEncendido = null;
+  let horaApagado = null;
+  let intervaloHora;
+
+  // 🔗 Conexión WebSocket
+  window.ws = new WebSocket('ws://localhost:6789');
+
+  ws.onopen = () => {
+    console.log('Conectado al servidor WebSocket');
+  };
+
+  ws.onmessage = (event) => {
+    estado.textContent = event.data;
+  };
+
+  // 🔘 Funciones para encender/apagar
+  function encenderVentilador() {
+    ventilador.classList.add("girando");
+    ventiladorContainer.classList.add("activo");
+    estado.textContent = "Encendido";
+    estado.style.color = "green";
+
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send("ON");
+    }
+  }
+
+  function apagarVentilador() {
+    ventilador.classList.remove("girando");
+    ventiladorContainer.classList.remove("activo");
+    estado.textContent = "Apagado";
+    estado.style.color = "red";
+
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send("OFF");
+    }
+  }
+
+  // ⏰ Actualizar hora en pantalla y ejecutar lógica de encendido/apagado
+  function actualizarHora() {
+    const ahora = new Date();
+    horaActualEl.textContent = "Hora: " + ahora.toLocaleTimeString();
+
+    if (horaEncendido && ahora >= horaEncendido && (!horaApagado || ahora < horaApagado)) {
+      encenderVentilador();
+    } else if (horaApagado && ahora >= horaApagado) {
+      apagarVentilador();
+    }
+  }
+
+  // 📌 Guardar y enviar horario
+  formHorario.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const hEnc = document.getElementById("horaEncendido").value;
+    const hApa = document.getElementById("horaApagado").value;
+
+    if (!hEnc || !hApa) return;
+
+    const ahora = new Date();
+    horaEncendido = new Date(ahora.toDateString() + " " + hEnc);
+    horaApagado = new Date(ahora.toDateString() + " " + hApa);
+
+    // Enviar al servidor WebSocket
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      const horario = {
+        tipo: "HORARIO",
+        encender: hEnc,
+        apagar: hApa
+      };
+      ws.send(JSON.stringify(horario));
+      estadoHorario.textContent = "Horario enviado correctamente.";
+    } else {
+      alert("WebSocket no conectado.");
+    }
+
+    // Guardar en BD (opcional)
+    try {
+      await fetch("guardar_horario.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `horaEncendido=${encodeURIComponent(hEnc)}&horaApagado=${encodeURIComponent(hApa)}`
+      });
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Error al guardar en la BD:", error);
+    }
+  });
+
+  // 🎛️ Eventos botones
+  btnEncender.addEventListener("click", encenderVentilador);
+  btnApagar.addEventListener("click", apagarVentilador);
+
+  // ⏱️ Iniciar reloj
+  intervaloHora = setInterval(actualizarHora, 1000);
+  actualizarHora();
+</script>
+<script src="control.js"></script>
+</body>
+</html>
