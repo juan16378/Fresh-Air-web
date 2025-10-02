@@ -12,9 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Imágenes de fondo para el carrusel
         const backgroundImages = [
-            'url("Flux_Dev_A_small_table_fan_minimalist_design_light_greywhite_c_3.jpg")',
-            'url("Lucid_Origin_Ilustracin_vectorial_moderna_y_profesional_con_un_0 (1).jpg")',
-            'url("Flux_Dev_A_small_table_fan_minimalist_design_light_greywhite_c_3.jpg")',
+            'url("img/Flux_Dev_A_small_table_fan_minimalist_design_light_greywhite_c_3.jpg")',
+            'url("img/Lucid_Origin_A_sleek_and_elegant_portable_USB_fan_compact_and__2.jpg")',
+            'url("img/Lucid_Origin_A_small_table_fan_minimalist_design_light_greywhi_3.jpg")',
             'linear-gradient(135deg, #4facfe, #00f2fe)'
         ];
 

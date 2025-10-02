@@ -1,6 +1,6 @@
 <?php
 session_start();
-include 'db.php'; // Conexión a la base de datos
+include 'db.php'; // Conexión al archivo que conecta la base de datos
 
 if (!isset($_SESSION['id'])) {
     echo json_encode([]); // No hay usuario logueado

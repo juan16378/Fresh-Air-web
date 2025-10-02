@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresh Air Web - Tienda Online</title>
+    <link rel="stylesheet" href="css/carrito.css">
+</head>
+<body>
+    <!-- ==============================
+         🔹 NAVBAR
+    ============================== -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">Fresh Air Web</div>
+            <ul class="nav-links">
+                <li><a href="#inicio">Inicio</a></li>
+            </ul>
+            <!-- Ícono carrito -->
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==============================
+         🔹 HERO
+    ============================== -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <h1>Fresh Air Web</h1>
+            <p>Desarrollo web moderno y fresco - Productos digitales de calidad</p>
+            <a href="#productos" class="cta-button">Explorar Productos</a>
+        </div>
+        <div class="scroll-indicator" onclick="scrollToProducts()">⬇ Desliza</div>
+    </section>
+
+    <!-- ==============================
+         🔹 PRODUCTOS
+    ============================== -->
+    <section class="products-section" id="productos">
+        <h2 class="section-title">Nuestros Productos</h2>
+        <div class="products-grid" id="productsGrid">
+            <!-- Productos cargados con JS -->
+        </div>
+    </section>
+
+    <!-- ==============================
+         🔹 MODAL CARRITO
+    ============================== -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h3>Tu Carrito</h3>
+                <button class="close-cart" onclick="toggleCart()">✕</button>
+            </div>
+            <div id="cartItems">
+                <!-- Items del carrito -->
+            </div>
+            <div class="cart-total">
+                <h3>Total: $<span id="cartTotal">0</span></h3>
+                <button class="checkout-btn" onclick="checkout()">Proceder al Pago</button>
+            </div>
+        </div>
+    </div>
+<script src="js/carrito.js"></script>
+    
+</body>
+</html>

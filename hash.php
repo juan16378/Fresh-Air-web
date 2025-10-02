@@ -3,7 +3,7 @@ include 'db.php';
 
 // Nuevo correo y clave del admin
 $admin_email = "admin@correo.com";
-$nueva_clave = "Admin#2025!"; // <-- Aquí defines la contraseña real
+$nueva_clave = "admin123"; // <-- Aquí defines la contraseña real
 $hash = password_hash($nueva_clave, PASSWORD_DEFAULT);
 
 // Actualiza el admin
