@@ -3,15 +3,13 @@ include 'db.php';
 session_start();
 
 // ✅ Verificar si el usuario está logueado
-if (!isset($_SESSION['usuario_id'])) {
+if (!isset($_SESSION['usuario_id'])) {     
     die("Error: No has iniciado sesión.");
 }
 
-$conexion = new mysqli($host, $user, $pass, $db);
-
 // 🚨 Verificar conexión
 if ($conexion->connect_error) {
-    die("Error de conexión: " . $conn->connect_error);
+    die("Error de conexión: " . $conexion->connect_error);
 }
 
 // 📌 Recibir datos del formulario

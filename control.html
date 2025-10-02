@@ -39,6 +39,7 @@
         <input type="time" id="horaApagado" name="horaApagado" required>
       </label>
     </div>
+    <div id="estadoHorario" style="margin-top:10px; color:yellow; font-weight:bold;"></div>
     <button type="submit" id="guardar">Guardar horario</button>
   </form>
 </div>
@@ -110,8 +111,7 @@
   }
 
   // 📌 Guardar y enviar horario
-  formHorario.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  formHorario.addEventListener("submit", async () => {
     const hEnc = document.getElementById("horaEncendido").value;
     const hApa = document.getElementById("horaApagado").value;
 
@@ -133,19 +133,6 @@
       estadoHorario.textContent = "Horario enviado correctamente.";
     } else {
       alert("WebSocket no conectado.");
-    }
-
-    // Guardar en BD (opcional)
-    try {
-      await fetch("guardar_horario.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `horaEncendido=${encodeURIComponent(hEnc)}&horaApagado=${encodeURIComponent(hApa)}`
-      });
-
-      window.location.reload();
-    } catch (error) {
-      console.error("Error al guardar en la BD:", error);
     }
   });
 

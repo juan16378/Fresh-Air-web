@@ -18,7 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Verificar contraseña
         if (password_verify($contrasena, $usuario['contrasena'])) {
             // Guardar datos en sesión
-            $_SESSION['id'] = $usuario['id'];
+            $_SESSION['usuario_id'] = $usuario['id'];
             $_SESSION['correo'] = $usuario['correo'];
             $_SESSION['rol'] = $usuario['rol'];
 
